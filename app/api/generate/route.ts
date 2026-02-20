@@ -7,47 +7,35 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { weather, mood } = await req.json();
+    const { text } = await req.json();
 
-    if (!weather || !mood) {
-      return NextResponse.json({ error: 'Weather and Mood are required' }, { status: 400 });
+    if (!text) {
+      return NextResponse.json({ error: 'Text is required' }, { status: 400 });
     }
-
-    const prompt = `Generate a detailed, technical generation prompt for an AI music generator (like Suno, Udio, or MusicLM). 
-The theme is: Weather: ${weather} | Mood: ${mood}.
-
-The prompt should include:
-- Genre and Sub-genre (e.g., Ambient Electronic, Cinematic Orchestral, Lo-fi Hip Hop).
-- Key Instruments (e.g., analog synths, grand piano, cello, rain stick).
-- Tempo (BPM) and Rhythm details.
-- Atmospheric keywords (e.g., ethereal, melancholic, vibrant, hazy).
-- Specific musical instructions (e.g., 'slow attack on synths', 'staccato strings', 'field recordings of distant thunder').
-
-Return ONLY the prompt text, approximately 3-4 sentences long, optimized for high-quality music AI generation.`;
 
     const response = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
         {
           role: 'system',
-          content: 'You are an expert sound designer and prompt engineer for music AI. You create evocative, technical music descriptions.',
+          content: 'You are an expert communicator who excels at explaining complex scientific and legal concepts to children (aged 8-10). Use simple metaphors, avoid jargon, and maintain a friendly, engaging tone. Keep the explanation concise but accurate.',
         },
         {
           role: 'user',
-          content: prompt,
+          content: `Rewrite the following paragraph so an 8-year-old can easily understand it. Use simple words and helpful analogies: \n\n"${text}"`,
         },
       ],
-      temperature: 0.8,
-      max_tokens: 300,
+      temperature: 0.7,
+      max_tokens: 500,
     });
 
-    const script = response.choices[0].message.content;
+    const simplifiedText = response.choices[0].message.content;
 
-    return NextResponse.json({ script });
+    return NextResponse.json({ simplifiedText });
   } catch (error) {
-    console.error('Error generating music prompt:', error);
+    console.error('Error simplifying text:', error);
     return NextResponse.json(
-      { error: 'Failed to generate prompt. Please try again.' },
+      { error: 'Failed to simplify text. Please try again.' },
       { status: 500 }
     );
   }

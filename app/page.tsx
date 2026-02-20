@@ -2,45 +2,34 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Music, Cloud, Heart, RefreshCw, Copy, Check, Sparkles, Volume2 } from 'lucide-react';
-
-const WEATHERS = [
-  'Sunny & Bright', 'Stormy & Thundering', 'Foggy & Hazy', 
-  'Rainy & Gentle', 'Snowy & Quiet', 'Sunset & Golden', 'Desert & Dry'
-];
-
-const MOODS = [
-  'Ethereal', 'Dark & Intense', 'Uplifting', 'Lo-fi & Chill', 
-  'Cinematic', 'Minimalist', 'Nostalgic', 'Futuristic'
-];
+import { Sparkles, Copy, Check, BookOpen, Baby, Wand2, RefreshCw } from 'lucide-react';
 
 export default function Home() {
-  const [weather, setWeather] = useState('');
-  const [mood, setMood] = useState('');
-  const [script, setScript] = useState('');
+  const [text, setText] = useState('');
+  const [simplified, setSimplified] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const generateMusicPrompt = async (e?: React.FormEvent) => {
+  const simplifyText = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!weather || !mood) return;
+    if (!text.trim()) return;
 
     setIsLoading(true);
-    setScript('');
+    setSimplified('');
     setError('');
     
     try {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ weather, mood }),
+        body: JSON.stringify({ text }),
       });
 
       const data = await response.json();
       
       if (response.ok) {
-        setScript(data.script);
+        setSimplified(data.simplifiedText);
       } else {
         setError(data.error || 'Something went wrong. Please try again.');
       }
@@ -52,7 +41,7 @@ export default function Home() {
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(script);
+    navigator.clipboard.writeText(simplified);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -66,61 +55,44 @@ export default function Home() {
         className="container"
       >
         <header>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', gap: '1rem' }}>
-            <Music size={32} color="var(--primary)" />
-            <Sparkles size={32} color="var(--sunset)" />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem', gap: '1rem' }}>
+            <motion.div
+              animate={{ rotate: [0, -10, 10, 0] }}
+              transition={{ repeat: Infinity, duration: 4 }}
+            >
+              <Baby size={40} color="var(--primary)" />
+            </motion.div>
+            <BookOpen size={40} color="var(--accent)" />
           </div>
-          <h1>AtmosGen</h1>
-          <p className="subtitle">Craft the perfect AI music prompt based on atmosphere and emotion.</p>
+          <h1>SimplyPut</h1>
+          <p className="subtitle">Paste complex science or legalese, and watch it become child's play.</p>
         </header>
 
-        <form onSubmit={generateMusicPrompt}>
+        <form onSubmit={simplifyText}>
           <div className="input-container">
             <div className="form-group">
-              <label style={{ display: 'block', marginBottom: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                WEATHER
+              <label style={{ display: 'block', marginBottom: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '1px' }}>
+                Complex Text
               </label>
-              <select 
-                value={weather} 
-                onChange={(e) => setWeather(e.target.value)}
+              <textarea 
+                placeholder="Paste your complex paragraph here (e.g., Quantum entanglement is a physical phenomenon...)"
+                value={text} 
+                onChange={(e) => setText(e.target.value)}
                 disabled={isLoading}
-              >
-                <option value="">Select weather...</option>
-                {WEATHERS.map(w => <option key={w} value={w}>{w}</option>)}
-              </select>
-              <div style={{ position: 'absolute', right: '15px', top: '70%', transform: 'translateY(-50%)', opacity: 0.3, pointerEvents: 'none' }}>
-                <Cloud size={18} />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label style={{ display: 'block', marginBottom: '0.8rem', fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                MOOD
-              </label>
-              <select 
-                value={mood} 
-                onChange={(e) => setMood(e.target.value)}
-                disabled={isLoading}
-              >
-                <option value="">Select mood...</option>
-                {MOODS.map(m => <option key={m} value={m}>{m}</option>)}
-              </select>
-              <div style={{ position: 'absolute', right: '15px', top: '70%', transform: 'translateY(-50%)', opacity: 0.3, pointerEvents: 'none' }}>
-                <Heart size={18} />
-              </div>
+              />
             </div>
           </div>
           
-          <button type="submit" disabled={isLoading || !weather || !mood}>
+          <button type="submit" disabled={isLoading || !text.trim()}>
             {isLoading ? (
               <>
                 <RefreshCw size={20} className="spinner" />
-                Composing prompt...
+                Translating to simple...
               </>
             ) : (
               <>
-                <Volume2 size={20} />
-                Generate Music Prompt
+                <Wand2 size={20} />
+                Simplify for a Child
               </>
             )}
           </button>
@@ -135,10 +107,10 @@ export default function Home() {
               className="loading-container"
             >
               <div className="leaf">
-                <Music size={32} color="white" />
+                <Sparkles size={32} color="white" />
               </div>
               <p style={{ fontStyle: 'italic', color: 'var(--text-muted)' }}>
-                Parsing sounds and textures...
+                Removing the big words...
               </p>
             </motion.div>
           )}
@@ -153,30 +125,30 @@ export default function Home() {
             </motion.div>
           )}
 
-          {script && !isLoading && (
+          {simplified && !isLoading && (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="script-result"
             >
               <div className="script-container">
-                {script}
+                {simplified}
               </div>
               
               <div className="actions">
                 <button 
-                  onClick={() => generateMusicPrompt()} 
+                  onClick={() => simplifyText()} 
                   className="btn-secondary"
                 >
                   <RefreshCw size={18} />
-                  Re-compose
+                  Retry
                 </button>
                 <button 
                   onClick={copyToClipboard}
                   className="btn-secondary"
                 >
                   {copied ? <Check size={18} /> : <Copy size={18} />}
-                  {copied ? 'Copied!' : 'Copy Prompt'}
+                  {copied ? 'Copied!' : 'Copy Explanation'}
                 </button>
               </div>
             </motion.div>
@@ -185,8 +157,8 @@ export default function Home() {
       </motion.div>
 
       <footer className="footer">
-        <p>&copy; {new Date().getFullYear()} AtmosGen. Frequency is everything.</p>
-        <p style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>Optimized for Suno, Udio, and MusicLM.</p>
+        <p>&copy; {new Date().getFullYear()} SimplyPut AI. Making knowledge accessible to everyone.</p>
+        <p style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>Powered by GPT-4o Mini.</p>
       </footer>
 
       <style jsx global>{`
